@@ -1,0 +1,38 @@
+---
+// A <form> that submits to Midfielder without a page reload, and with one
+// when JavaScript is off.
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends Omit<HTMLAttributes<'form'>, 'action'> {
+  /** The form's endpoint, from its Setup tab. */
+  action: string;
+  /** Shown once the form was sent. */
+  successMessage?: string;
+  /** A page to go to once the form was sent, instead of showing a message. */
+  redirect?: string;
+  /** Adds a Cloudflare Turnstile widget with this site key. */
+  turnstileSiteKey?: string;
+}
+
+const { successMessage, redirect, turnstileSiteKey, ...attributes } = Astro.props;
+---
+
+<form
+  method="post"
+  enctype="multipart/form-data"
+  data-midfielder
+  data-midfielder-success={successMessage}
+  data-midfielder-redirect={redirect}
+  data-midfielder-turnstile={turnstileSiteKey}
+  {...attributes}
+>
+  <slot />
+</form>
+
+<script>
+  import { enhanceAll } from '../dist/index.js';
+
+  enhanceAll();
+  // With view transitions, each new page brings its own forms.
+  document.addEventListener('astro:page-load', () => enhanceAll());
+</script>

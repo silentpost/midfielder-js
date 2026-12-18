@@ -1,0 +1,119 @@
+{
+  "name": "midfielder",
+  "version": "0.1.0",
+  "description": "Midfielder, the form backend: submit a plain HTML form without a page reload, with errors next to the fields, Turnstile and upload progress.",
+  "keywords": [
+    "midfielder",
+    "form backend",
+    "forms",
+    "html forms",
+    "contact form",
+    "form validation",
+    "file upload",
+    "turnstile",
+    "react",
+    "vue",
+    "astro",
+    "astro-component"
+  ],
+  "homepage": "https://github.com/silentpost/midfielder-js#readme",
+  "bugs": "https://github.com/silentpost/midfielder-js/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/silentpost/midfielder-js.git"
+  },
+  "license": "MIT",
+  "author": "Daniel Strunk",
+  "type": "module",
+  "sideEffects": [
+    "./dist/midfielder.min.js"
+  ],
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "unpkg": "./dist/midfielder.min.js",
+  "jsdelivr": "./dist/midfielder.min.js",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./react": {
+      "import": {
+        "types": "./dist/react.d.ts",
+        "default": "./dist/react.js"
+      },
+      "require": {
+        "types": "./dist/react.d.cts",
+        "default": "./dist/react.cjs"
+      }
+    },
+    "./vue": {
+      "import": {
+        "types": "./dist/vue.d.ts",
+        "default": "./dist/vue.js"
+      },
+      "require": {
+        "types": "./dist/vue.d.cts",
+        "default": "./dist/vue.cjs"
+      }
+    },
+    "./astro": "./astro/MidfielderForm.astro",
+    "./midfielder.min.js": "./dist/midfielder.min.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "astro",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "build": "rm -rf dist && tsup",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "check:package": "publint --strict && attw --pack . --profile node16 --exclude-entrypoints ./astro ./midfielder.min.js",
+    "prepublishOnly": "npm run typecheck && npm run build && npm test && npm run check:package"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.6",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "astro": "^7.4.1",
+    "jsdom": "^31.2.0",
+    "publint": "^0.3.25",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tsup": "^9.0.0",
+    "typescript": "^5.9.0",
+    "vitest": "^5.1.2",
+    "vue": "^3.5.47"
+  },
+  "peerDependencies": {
+    "astro": ">=4",
+    "react": ">=18",
+    "vue": ">=3.5"
+  },
+  "peerDependenciesMeta": {
+    "astro": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    },
+    "vue": {
+      "optional": true
+    }
+  }
+}
