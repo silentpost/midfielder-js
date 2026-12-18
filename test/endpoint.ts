@@ -29,7 +29,13 @@ export class Endpoint {
 
       const chunks: Buffer[] = [];
       for await (const chunk of request) chunks.push(chunk as Buffer);
-      this.received.push(await parse(request.headers, Buffer.concat(chunks)));
+      try {
+        this.received.push(await parse(request.headers, Buffer.concat(chunks)));
+      } catch (error) {
+        console.error(error);
+        response.writeHead(500).end();
+        return;
+      }
 
       const answer = this.answers.shift() ?? { status: 201, body: '{"ok":true}' };
       response.writeHead(answer.status, { 'content-type': 'application/json' }).end(answer.body);
@@ -63,17 +69,28 @@ export class Endpoint {
   }
 }
 
+// Its own multipart parser: Node 24's (Response#formData) builds files with
+// the global File, which is jsdom's in these tests, and then refuses them.
 async function parse(headers: IncomingHttpHeaders, body: Buffer): Promise<Received> {
-  const form = await new Response(new Uint8Array(body), {
-    headers: { 'content-type': headers['content-type'] ?? '' },
-  }).formData();
   const received: Received = { headers, fields: [], files: [] };
+  const boundary = /boundary=(?:"([^"]+)"|([^;]+))/.exec(headers['content-type'] ?? '');
+  if (!boundary) return received;
 
-  for (const [name, value] of form as unknown as Iterable<[string, string | File]>) {
-    if (typeof value === 'string') received.fields.push([name, value]);
+  const delimiter = `--${boundary[1] ?? boundary[2]}`;
+  const parts = body.toString('latin1').split(delimiter).slice(1, -1);
+
+  for (const part of parts) {
+    const end = part.indexOf('\r\n\r\n');
+    const head = part.slice(0, end);
+    const content = part.slice(end + 4, -2); // without the CRLF before the next delimiter
+    const name = /name="([^"]*)"/.exec(head)![1]!;
+    const filename = /filename="([^"]*)"/.exec(head)?.[1];
+
+    if (filename === undefined)
+      received.fields.push([name, Buffer.from(content, 'latin1').toString()]);
     // Browsers send a file input left empty as a file without a name, which
     // Midfielder ignores.
-    else if (value.name) received.files.push({ field: name, name: value.name, size: value.size });
+    else if (filename) received.files.push({ field: name, name: filename, size: content.length });
   }
   return received;
 }
